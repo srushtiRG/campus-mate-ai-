@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusMate AI | Smart Campus</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #080d1c;
+    --card: #111a2e;
+    --text: #f1f5ff;
+    --muted: #94a3b8;
+    --primary: #818cf8;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --border: #24304a;
+}
+
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body.light {
+    --bg: #eef2ff;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #dbe3f0;
+    --primary: #4f46e5;
+}
+
+.sidebar {
+    position: fixed;
+    width: 245px;
+    height: 100vh;
+    padding: 25px 18px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    margin: 5px 0;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: .25s;
+}
+
+.sidebar a:hover {
+    background: #6366f125;
+    color: var(--primary);
+    transform: translateX(4px);
+}
+
+main {
+    margin-left: 245px;
+    padding: 30px;
+    max-width: 1800px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.badge {
+    background: #10b98120;
+    color: var(--green);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    display: inline-block;
+}
+
+.hero {
+    padding: 55px 35px;
+    border-radius: 24px;
+    background:
+        linear-gradient(90deg, #101637f5, #312e8177),
+        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1400&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    border: 1px solid #6366f155;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 5vw, 60px);
+    line-height: 1.1;
+    margin: 15px 0;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #a5b4fc, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 600px;
+    color: #cbd5e1;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+button, .button {
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
+    border: none;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: .2s;
+}
+
+button:hover, .button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.stats {
+    margin-top: 25px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 23px;
+    transition: .25s;
+}
+
+.card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.stat-number {
+    font-size: 37px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin: 10px 0;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+section {
+    margin-top: 45px;
+    scroll-margin-top: 25px;
+}
+
+.section-title {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.section-description {
+    color: var(--muted);
+    margin-bottom: 22px;
+}
+
+input, select {
+    padding: 13px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.controls input, .controls select {
+    flex: 1;
+    min-width: 150px;
+}
+
+.room-card {
+    border-top: 3px solid var(--green);
+}
+
+.room-card p {
+    color: var(--muted);
+}
+
+.chart-container {
+    height: 280px;
+    position: relative;
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.seat {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: #10b981;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.seat:hover {
+    transform: scale(1.15);
+}
+
+.seat.occupied {
+    background: #ef4444;
+    opacity: .7;
+}
+
+.legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.queue-row {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.queue-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.progress {
+    height: 9px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress div {
+    height: 100%;
+    border-radius: 20px;
+    transition: width .5s;
+}
+
+.alert {
+    border-left: 4px solid #f59e0b;
+    padding: 18px;
+    background: #f59e0b10;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.alert h3 {
+    margin: 0 0 8px;
+}
+
+.flowchart {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 0;
+}
+
+.flow-node {
+    background: #6366f120;
+    border: 1px solid var(--primary);
+    padding: 20px;
+    border-radius: 14px;
+    text-align: center;
+    min-width: 130px;
+}
+
+.arrow {
+    font-size: 25px;
+    color: var(--cyan);
+}
+
+.campus-map {
+    background: var(--bg);
+    border-radius: 15px;
+    padding: 15px;
+    width: 100%;
+}
+
+.map-building {
+    cursor: pointer;
+}
+
+.map-building:hover rect {
+    stroke: #22d3ee;
+    stroke-width: 4;
+}
+
+.chat-window {
+    height: 320px;
+    overflow-y: auto;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.message {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin: 10px 0;
+    max-width: 85%;
+    line-height: 1.5;
+}
+
+.bot {
+    background: var(--card);
+    border: 1px solid var(--border);
+}
+
+.user {
+    background: #4f46e5;
+    color: white;
+    margin-left: auto;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+}
+
+.feature-image {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 40px 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.demo-notice {
+    padding: 12px 18px;
+    background: #f59e0b15;
+    border: 1px solid #f59e0b55;
+    color: #f59e0b;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        padding: 12px;
+        align-items: center;
+    }
+
+    .sidebar a {
+        white-space: nowrap;
+    }
+
+    .logo {
+        margin: 0 15px 0 0;
+        white-space: nowrap;
+        font-size: 20px;
+    }
+
+    main {
+        margin: 0;
+        padding: 18px;
+    }
+
+    .two-column {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 30px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="sidebar">
+    <div class="logo">CampusMate<span> AI</span></div>
+    <a href="#dashboard">◈ Dashboard</a>
+    <a href="#classrooms">▣ Smart Study</a>
+    <a href="#library">▤ Library Live</a>
+    <a href="#queues">◷ Queue Predictor</a>
+    <a href="#alerts">♧ Academic Alerts</a>
+    <a href="#exams">▧ Exam Navigator</a>
+    <a href="#map">◎ Campus Map</a>
+    <a href="#assistant">✦ AI Assistant</a>
+    <a href="#architecture">⌘ How It Works</a>
+</nav>
+
+<main id="dashboard">
+
+    <div class="topbar">
+        <div>
+            <strong>Student Dashboard</strong>
+            <div class="muted" id="clock"></div>
+        </div>
+        <button onclick="toggleTheme()">◐ Change Theme</button>
+    </div>
+
+    <div class="demo-notice">
+        DEMO MODE — Campus information and occupancy updates are simulated.
+    </div>
+
+    <div class="hero">
+        <span class="badge">● Intelligent Campus Platform</span>
+
+        <h1>Your Campus.<br>
+            <span class="gradient-text">Reimagined with AI.</span>
+        </h1>
+
+        <p>
+            Find your next study space, skip long queues,
+            discover available library seats and stay ahead
+            of every campus update.
+        </p>
+
+        <a href="#classrooms" class="button">Explore Campus →</a>
+        <a href="#assistant" class="button">✦ Ask CampusMate</a>
+    </div>
+
+    <div class="grid stats">
+        <div class="card">
+            <div class="muted">Available Classrooms</div>
+            <div class="stat-number" id="roomCount">6</div>
+            <span class="badge">Ready for study</span>
+        </div>
+
+        <div class="card">
+            <div class="muted">Vacant Library Seats</div>
+            <div class="stat-number" id="vacantCount">32</div>
+            <span class="badge">Seats available</span>
+        </div>
+
+        <div class="card">
+            <div class="muted">Shortest Canteen Queue</div>
+            <div class="stat-number" id="shortestQueue">4 min</div>
+            <span class="badge">AI estimate</span>
+        </div>
+
+        <div class="card">
+            <div class="muted">Campus Congestion</div>
+            <div class="stat-number" id="campusScore">42%</div>
+            <span class="badge">Predicted crowd level</span>
+        </div>
+    </div>
+
+    <section id="classrooms">
+        <h2 class="section-title">Smart Study Spaces</h2>
+        <p class="section-description">
+            Discover the nearest available classrooms for productive study sessions.
+        </p>
+
+        <div class="controls">
+            <input id="roomSearch" placeholder="Search room or building..."
+                   oninput="renderRooms()">
+
+            <select id="capacityFilter" onchange="renderRooms()">
+                <option value="0">Any capacity</option>
+                <option value="30">30+ seats</option>
+                <option value="50">50+ seats</option>
+                <option value="60">60+ seats</option>
+            </select>
+
+            <select id="sortRooms" onchange="renderRooms()">
+                <option value="distance">Nearest first</option>
+                <option value="capacity">Largest first</option>
+                <option value="duration">Longest availability</option>
+            </select>
+        </div>
+
+        <p class="muted">Distances are estimated from the demo campus entrance.</p>
+
+        <div class="grid" id="roomList"></div>
+    </section>
+
+    <section id="library">
+        <h2 class="section-title">Library Live</h2>
+        <p class="section-description">
+            Find vacant seats before walking to the library.
+        </p>
+
+        <div class="two-column">
+            <div class="card">
+                <h3>Interactive Seating Layout</h3>
+
+                <select id="libraryFloor" onchange="renderSeats()">
+                    <option value="0">Ground Floor</option>
+                    <option value="1">First Floor</option>
+                    <option value="2">Second Floor</option>
+                </select>
+
+                <div class="seat-grid" id="seatGrid"></div>
+
+                <div class="legend">
+                    <span style="color:#10b981">■ Available</span>
+                    <span style="color:#ef4444">■ Occupied</span>
+                </div>
+
+                <p id="seatInfo" class="muted">
+                    Select a seat to view its status.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Library Occupancy</h3>
+                <div class="chart-container">
+                    <canvas id="libraryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="queues">
+        <h2 class="section-title">AI Queue Predictor</h2>
+        <p class="section-description">
+            Predict waiting times and choose the best time to visit campus facilities.
+        </p>
+
+        <div class="two-column">
+            <div class="card">
+                <h3>Current Estimated Waiting Times</h3>
+                <div id="queueList"></div>
+                <button onclick="refreshQueues()">↻ Refresh Predictions</button>
+            </div>
+
+            <div class="card">
+                <h3>Hourly Crowd Forecast</h3>
+
+                <div class="chart-container">
+                    <canvas id="queueChart"></canvas>
+                </div>
+
+                <p id="bestTime" class="badge"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="alerts">
+        <h2 class="section-title">Academic Alerts</h2>
+        <p class="section-description">
+            Stay informed about classroom changes and important announcements.
+        </p>
+
+        <div class="alert">
+            <h3>⚠ Classroom Changed</h3>
+            <p>Engineering Mathematics: A-203 → B-302</p>
+            <span class="muted">10:00 AM | Sample announcement</span>
+        </div>
+
+        <div class="alert">
+            <h3>⚠ Laboratory Rescheduled</h3>
+            <p>Programming Laboratory moved to 2:00 PM.</p>
+            <span class="muted">Computer Science Department</span>
+        </div>
+
+        <div class="alert" style="border-color:#34d399">
+            <h3>✓ Library Extended Hours</h3>
+            <p>Library will remain open until 8:00 PM during examinations.</p>
+        </div>
+
+        <button onclick="addDemoAlert()">Simulate New Announcement</button>
+    </section>
+
+    <section id="exams">
+        <h2 class="section-title">Exam Navigator</h2>
+        <p class="section-description">
+            Locate your examination hall and seating arrangement.
+        </p>
+
+        <div class="card">
+            <h3>Find Your Examination Hall</h3>
+
+            <div class="controls">
+                <input id="prn" placeholder="Enter student PRN">
+                <button onclick="findExam()">Find Exam Hall</button>
+            </div>
+
+            <p class="muted">Demo PRNs: 20260001, 20260002, 20260003</p>
+
+            <div id="examResult"></div>
+        </div>
+    </section>
+
+    <section id="map">
+        <h2 class="section-title">Interactive Campus Map</h2>
+        <p class="section-description">
+            Select a building to explore campus locations.
+            This is an illustrative campus layout.
+        </p>
+
+        <div class="card">
+            <svg viewBox="0 0 700 420" class="campus-map">
+
+                <rect width="700" height="420" rx="20" fill="#142438"/>
+
+                <path d="M350 420 V30 M40 210 H660"
+                      stroke="#475569" stroke-width="45"/>
+
+                <path d="M350 420 V30 M40 210 H660"
+                      stroke="#94a3b8" stroke-width="2"
+                      stroke-dasharray="12 10"/>
+
+                <g class="map-building"
+                   onclick="showLocation('Academic Block A','North-west zone')">
+                    <rect x="45" y="35" width="245" height="125"
+                          rx="15" fill="#4f46e5"/>
+                    <text x="167" y="90" text-anchor="middle"
+                          fill="white" font-size="19">Academic Block A</text>
+                    <text x="167" y="115" text-anchor="middle"
+                          fill="#c7d2fe" font-size="14">Classrooms</text>
+                </g>
+
+                <g class="map-building"
+                   onclick="showLocation('Central Library','North-east zone')">
+                    <rect x="410" y="35" width="245" height="125"
+                          rx="15" fill="#0891b2"/>
+                    <text x="532" y="90" text-anchor="middle"
+                          fill="white" font-size="19">Central Library</text>
+                    <text x="532" y="115" text-anchor="middle"
+                          fill="white" font-size="14">Study Spaces</text>
+                </g>
+
+                <g class="map-building"
+                   onclick="showLocation('Main Canteen','South-west zone')">
+                    <rect x="45" y="260" width="245" height="115"
+                          rx="15" fill="#b45309"/>
+                    <text x="167" y="325" text-anchor="middle"
+                          fill="white" font-size="19">Main Canteen</text>
+                </g>
+
+                <g class="map-building"
+                   onclick="showLocation('Academic Block B','South-east zone')">
+                    <rect x="410" y="260" width="245" height="115"
+                          rx="15" fill="#047857"/>
+                    <text x="532" y="315" text-anchor="middle"
+                          fill="white" font-size="19">Academic Block B</text>
+                    <text x="532" y="340" text-anchor="middle"
+                          fill="white" font-size="14">Labs & Exam Halls</text>
+                </g>
+
+                <circle cx="350" cy="390" r="10" fill="#22d3ee"/>
+                <text x="350" y="370" text-anchor="middle"
+                      fill="white" font-size="12">Entrance</text>
+
+            </svg>
+
+            <p id="mapInfo" class="muted">
+                Click any building for location details.
+            </p>
+        </div>
+    </section>
+
+    <section id="assistant">
+        <h2 class="section-title">✦ CampusMate AI Assistant</h2>
+        <p class="section-description">
+            Your intelligent campus companion, powered by demonstration campus data.
+        </p>
+
+        <div class="card">
+            <div class="chat-window" id="chatWindow">
+                <div class="message bot">
+                    Hello! I'm CampusMate AI. Ask me about available classrooms,
+                    library seats, canteen queues or examination halls.
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="quickAsk('Find an empty classroom')">Find Classroom</button>
+                <button onclick="quickAsk('Library seats')">Library Seats</button>
+                <button onclick="quickAsk('Shortest canteen queue')">Shortest Queue</button>
+            </div>
+
+            <div class="chat-input">
+                <input id="chatInput" placeholder="Ask CampusMate anything..."
+                       onkeydown="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()">Send ➤</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture">
+        <h2 class="section-title">How CampusMate Works</h2>
+        <p class="section-description">
+            Transforming campus data into actionable student recommendations.
+        </p>
+
+        <div class="card">
+            <h3>System Architecture</h3>
+
+            <div class="flowchart">
+                <div class="flow-node">▤<br>Campus Data</div>
+                <div class="arrow">→</div>
+                <div class="flow-node">⚙<br>Data Processing</div>
+                <div class="arrow">→</div>
+                <div class="flow-node">✦<br>Prediction Engine</div>
+                <div class="arrow">→</div>
+                <div class="flow-node">▣<br>Dashboard</div>
+            </div>
+        </div>
+
+        <br>
+
+        <div class="card">
+            <h3>Queue Prediction Flowchart</h3>
+
+            <div class="flowchart">
+                <div class="flow-node">Historical<br>Occupancy</div>
+                <div class="arrow">+</div>
+                <div class="flow-node">Timetable &<br>Time of Day</div>
+                <div class="arrow">→</div>
+                <div class="flow-node">Waiting Time<br>Prediction</div>
+                <div class="arrow">→</div>
+                <div class="flow-node">Smart Visit<br>Recommendation</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">A Better Campus Experience</h2>
+
+        <div class="grid">
+            <div class="card">
+                <img class="feature-image"
+                     src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&fit=crop"
+                     alt="University library">
+                <h3>Study Smarter</h3>
+                <p class="muted">
+                    Spend more time studying and less time searching for a seat.
+                </p>
+            </div>
+
+            <div class="card">
+                <img class="feature-image"
+                     src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&fit=crop"
+                     alt="Campus cafe">
+                <h3>Skip the Queue</h3>
+                <p class="muted">
+                    Plan your breaks around predicted waiting times.
+                </p>
+            </div>
+
+            <div class="card">
+                <img class="feature-image"
+                     src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&fit=crop"
+                     alt="University campus">
+                <h3>Stay Connected</h3>
+                <p class="muted">
+                    Never miss an important academic announcement.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        CampusMate AI © 2026<br>
+        Designed for smarter campus experiences.<br>
+        Student Innovation Project | Demonstration Version
+    </footer>
+
+</main>
+
+<script>
+
+const rooms = [
+    {name:"A-101", building:"Block A", floor:1, capacity:40, distance:2, duration:60},
+    {name:"A-203", building:"Block A", floor:2, capacity:60, distance:3, duration:90},
+    {name:"B-302", building:"Block B", floor:3, capacity:50, distance:5, duration:45},
+    {name:"B-105", building:"Block B", floor:1, capacity:30, distance:4, duration:120},
+    {name:"A-305", building:"Block A", floor:3, capacity:70, distance:6, duration:75},
+    {name:"B-201", building:"Block B", floor:2, capacity:45, distance:7, duration:100}
+];
+
+function renderRooms() {
+    const search = document.getElementById("roomSearch").value.toLowerCase();
+    const capacity = Number(document.getElementById("capacityFilter").value);
+    const sort = document.getElementById("sortRooms").value;
+
+    const filtered = rooms.filter(r =>
+        (r.name + " " + r.building).toLowerCase().includes(search)
+        && r.capacity >= capacity
+    );
+
+    filtered.sort((a,b) =>
+        sort === "distance" ? a.distance - b.distance :
+        sort === "capacity" ? b.capacity - a.capacity :
+        b.duration - a.duration
+    );
+
+    document.getElementById("roomList").innerHTML =
+        filtered.length ? filtered.map(r => `
+            <div class="card room-card">
+                <span class="badge">● Available</span>
+                <h2>${r.name}</h2>
+                <p>${r.building} · Floor ${r.floor}</p>
+                <p>Capacity: ${r.capacity} students</p>
+                <p>Walking time: ${r.distance} minutes</p>
+                <p>Available for: ${r.duration} minutes</p>
+                <button onclick="navigateRoom('${r.name}')">
+                    Get Directions →
+                </button>
+            </div>
+        `).join("") : "<p>No matching classrooms found.</p>";
+}
+
+function navigateRoom(name) {
+    const room = rooms.find(r => r.name === name);
+    showLocation(room.building,
+        `Room ${room.name}, Floor ${room.floor}. Estimated walk: ${room.distance} minutes.`);
+    location.hash = "map";
+}
+
+const libraryData = Array.from({length:3}, (_, floor) =>
+    Array.from({length:60}, (_, seat) =>
+        (seat * 7 + floor * 11) % 10 < 5 + floor
+    )
+);
+
+let libraryChart;
+
+function renderSeats() {
+    const floor = Number(document.getElementById("libraryFloor").value);
+    const seats = libraryData[floor];
+
+    document.getElementById("seatGrid").innerHTML =
+        seats.map((occupied,i) => `
+            <button class="seat ${occupied ? "occupied" : ""}"
+                style="padding:0"
+                aria-label="Seat ${i+1}, ${occupied ? "occupied" : "available"}"
+                title="Seat ${i+1}: ${occupied ? "Occupied" : "Available"}"
+                onclick="seatDetails(${floor},${i})">
+            </button>
+        `).join("");
+
+    const occupied = seats.filter(Boolean).length;
+    const vacant = seats.length - occupied;
+
+    document.getElementById("vacantCount").textContent =
+        libraryData.flat().filter(s => !s).length;
+
+    if(typeof Chart !== "undefined") {
+        if(libraryChart) libraryChart.destroy();
+
+        libraryChart = new Chart(
+            document.getElementById("libraryChart"), {
+                type:"doughnut",
+                data:{
+                    labels:["Available","Occupied"],
+                    datasets:[{
+                        data:[vacant,occupied],
+                        backgroundColor:["#10b981","#ef4444"],
+                        borderWidth:0
+                    }]
+                },
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    cutout:"72%",
+                    plugins:{
+                        legend:{
+                            position:"bottom",
+                            labels:{color:"#94a3b8"}
+                        }
+                    }
+                }
+            }
+        );
+    }
+}
+
+function seatDetails(floor,seat) {
+    document.getElementById("seatInfo").textContent =
+        `Seat ${seat+1}: ${libraryData[floor][seat] ? "Occupied" : "Available"}`;
+}
+
+const facilities = [
+    {name:"Main Canteen", base:8},
+    {name:"Campus Cafeteria", base:3},
+    {name:"Student Section", base:6},
+    {name:"Printing Centre", base:2},
+    {name:"Library Counter", base:4}
+];
+
+let predictions = [];
+let queueChart;
+
+function predictWait(base,hour,day) {
+    const lunchPeak = 15 * Math.exp(-Math.pow(hour-13,2)/2);
+    const morningPeak = 5 * Math.exp(-Math.pow(hour-10,2)/3);
+    const weekdayFactor = day === 0 || day === 6 ? 0.5 : 1;
+
+    return Math.max(1,Math.round(
+        (base + lunchPeak + morningPeak) * weekdayFactor
+    ));
+}
+
+function refreshQueues() {
+    const now = new Date();
+
+    predictions = facilities.map(f => ({
+        name:f.name,
+        wait:predictWait(f.base,now.getHours(),now.getDay())
+    }));
+
+    document.getElementById("queueList").innerHTML =
+        predictions.map(f => {
+            const color = f.wait <= 5 ? "#10b981" :
+                          f.wait <= 12 ? "#f59e0b" : "#ef4444";
+
+            return `
+                <div class="queue-row">
+                    <div class="queue-heading">
+                        <strong>${f.name}</strong>
+                        <strong style="color:${color}">${f.wait} min</strong>
+                    </div>
+                    <div class="progress">
+                        <div style="width:${Math.min(f.wait*4,100)}%;
+                                    background:${color}"></div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+    const canteens = predictions.slice(0,2);
+    const shortest = Math.min(...canteens.map(f=>f.wait));
+
+    document.getElementById("shortestQueue").textContent = shortest+" min";
+
+    document.getElementById("campusScore").textContent =
+        Math.min(100,Math.round(
+            predictions.reduce((a,b)=>a+b.wait,0)/predictions.length/25*100
+        ))+"%";
+
+    const hours = [9,10,11,12,13,14,15,16,17];
+    const forecast = hours.map(h=>predictWait(8,h,now.getDay()));
+    const best = hours[forecast.indexOf(Math.min(...forecast))];
+
+    document.getElementById("bestTime").textContent =
+        `Recommended canteen visit: ${best > 12 ? best-12 : best}:00 ${best>=12?"PM":"AM"}`;
+
+    if(typeof Chart !== "undefined") {
+        if(queueChart) queueChart.destroy();
+
+        queueChart = new Chart(document.getElementById("queueChart"),{
+            type:"line",
+            data:{
+                labels:hours.map(h=>`${h}:00`),
+                datasets:[{
+                    label:"Estimated wait (minutes)",
+                    data:forecast,
+                    borderColor:"#818cf8",
+                    backgroundColor:"#6366f125",
+                    fill:true,
+                    tension:.4,
+                    pointBackgroundColor:"#22d3ee"
+                }]
+            },
+            options:{
+                responsive:true,
+                maintainAspectRatio:false,
+                scales:{
+                    x:{ticks:{color:"#94a3b8"},grid:{display:false}},
+                    y:{beginAtZero:true,ticks:{color:"#94a3b8"}}
+                },
+                plugins:{
+                    legend:{labels:{color:"#94a3b8"}}
+                }
+            }
+        });
+    }
+}
+
+const exams = {
+    "20260001":{hall:"B-302",seat:24,subject:"Engineering Mathematics"},
+    "20260002":{hall:"A-203",seat:12,subject:"Computer Programming"},
+    "20260003":{hall:"B-201",seat:35,subject:"Data Science"}
+};
+
+function findExam() {
+    const prn = document.getElementById("prn").value.trim();
+    const exam = exams[prn];
+    const result = document.getElementById("examResult");
+
+    if(!exam) {
+        result.textContent = "No matching demo examination record found.";
+        return;
+    }
+
+    result.innerHTML = `
+        <div class="alert" style="border-color:#34d399">
+            <span class="badge">Examination Record Found</span>
+            <h2>Hall: ${exam.hall}</h2>
+            <p>Subject: ${exam.subject}</p>
+            <p>Seat Number: ${exam.seat}</p>
+            <p>Reporting Time: 9:30 AM</p>
+            <p>Exam Time: 10:00 AM</p>
+            <button onclick="navigateRoom('${exam.hall}')">
+                Locate Exam Hall
+            </button>
+        </div>
+    `;
+}
+
+function showLocation(name,details) {
+    document.getElementById("mapInfo").textContent = name+" — "+details;
+}
+
+function addDemoAlert() {
+    const alert = document.createElement("div");
+    alert.className = "alert";
+
+    alert.innerHTML = `
+        <h3>● New Simulated Announcement</h3>
+        <p>Data Science lecture relocated to Block B, Room B-105.</p>
+        <span class="muted">${new Date().toLocaleTimeString()}</span>
+    `;
+
+    document.getElementById("alerts").appendChild(alert);
+}
+
+function addMessage(text,type) {
+    const message = document.createElement("div");
+    message.className = "message "+type;
+    message.textContent = text;
+
+    const chat = document.getElementById("chatWindow");
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function quickAsk(text) {
+    document.getElementById("chatInput").value = text;
+    sendMessage();
+}
+
+function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const question = input.value.trim();
+
+    if(!question) return;
+
+    addMessage(question,"user");
+    input.value = "";
+
+    const q = question.toLowerCase();
+    let answer;
+
+    if(q.includes("library") || q.includes("seat")) {
+        const vacant = libraryData.flat().filter(s=>!s).length;
+
+        answer = `There are ${vacant} available library seats in the demo dataset.
+                  Visit Library Live to explore individual seats.`;
+
+    } else if(q.includes("queue") || q.includes("canteen") || q.includes("food")) {
+        const best = [...predictions.slice(0,2)].sort((a,b)=>a.wait-b.wait)[0];
+
+        answer = `${best.name} currently has the shortest estimated canteen queue,
+                  with a waiting time of ${best.wait} minutes.`;
+
+    } else if(q.includes("classroom") || q.includes("study") || q.includes("room")) {
+        const room = [...rooms].sort((a,b)=>a.distance-b.distance)[0];
+
+        answer = `The nearest available classroom is ${room.name} in ${room.building}.
+                  It is approximately ${room.distance} minutes from the demo entrance
+                  and available for ${room.duration} minutes.`;
+
+    } else if(q.includes("exam")) {
+        answer = "Open Exam Navigator and enter your demo PRN to find your hall and seat.";
+
+    } else if(q.includes("alert") || q.includes("change")) {
+        answer = "The sample Mathematics lecture has moved from A-203 to B-302. Check Academic Alerts.";
+
+    } else {
+        answer = "I can help with classrooms, library seats, queues, campus announcements and examinations. My responses use the demonstration dataset.";
+    }
+
+    setTimeout(()=>addMessage(answer,"bot"),400);
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+    localStorage.setItem("theme",
+        document.body.classList.contains("light") ? "light" : "dark");
+}
+
+if(localStorage.getItem("theme")==="light") {
+    document.body.classList.add("light");
+}
+
+function updateClock() {
+    document.getElementById("clock").textContent =
+        new Date().toLocaleString("en-IN");
+}
+
+renderRooms();
+renderSeats();
+refreshQueues();
+updateClock();
+
+setInterval(updateClock,1000);
+setInterval(refreshQueues,60000);
+
+</script>
+
+</body>
+</html>
